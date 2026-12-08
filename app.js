@@ -27,6 +27,8 @@ const profileMenu = document.getElementById('profileMenu');
 const settingsBackdrop = document.getElementById('settingsBackdrop');
 document.getElementById('modalClose').setAttribute('aria-label', 'Close follow-up draft');
 document.getElementById('settingsClose').setAttribute('aria-label', 'Close account settings');
+document.getElementById('sieStatusTitle').textContent = window.IndiFlowSIE.enabled ? 'SIE connected' : 'SIE adapter ready';
+document.getElementById('sieStatusText').textContent = window.IndiFlowSIE.enabled ? 'Remote inference live' : 'Local fallback active';
 let activeCustomer = 'Sharma Electricals';
 
 const customerMessages = {
