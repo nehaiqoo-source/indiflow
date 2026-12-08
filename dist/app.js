@@ -7,6 +7,7 @@ const customerData = {
 
 const STORAGE_KEY = 'indiflow-workspace-v1';
 const activityList = document.getElementById('activityList');
+const baseActivityMarkup = activityList.innerHTML;
 const fileInput = document.getElementById('fileInput');
 const queueUpdated = document.getElementById('queueUpdated');
 
@@ -23,6 +24,8 @@ const workspaceMenu = document.getElementById('workspaceMenu');
 const profileMenuBtn = document.getElementById('profileMenuBtn');
 const profileMenu = document.getElementById('profileMenu');
 const settingsBackdrop = document.getElementById('settingsBackdrop');
+document.getElementById('modalClose').setAttribute('aria-label', 'Close follow-up draft');
+document.getElementById('settingsClose').setAttribute('aria-label', 'Close account settings');
 let activeCustomer = 'Sharma Electricals';
 
 const customerMessages = {
@@ -71,7 +74,7 @@ function togglePopover(button, popover) {
 workspaceBtn.addEventListener('click', () => togglePopover(workspaceBtn, workspaceMenu));
 profileMenuBtn.addEventListener('click', () => togglePopover(profileMenuBtn, profileMenu));
 document.getElementById('newWorkspaceBtn').addEventListener('click', () => { workspaceMenu.hidden = true; workspaceBtn.setAttribute('aria-expanded', 'false'); showToast('Workspace creation will be available in the next release'); });
-document.getElementById('settingsBtn').addEventListener('click', () => { profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); settingsBackdrop.hidden = false; document.getElementById('workspaceName').focus(); });
+document.getElementById('settingsBtn').addEventListener('click', () => { const settings = JSON.parse(localStorage.getItem('indiflow-settings-v1') || '{}'); document.getElementById('workspaceName').value = settings.workspaceName || 'Arora Supplies'; document.getElementById('preferredLanguage').value = settings.language || 'Hindi'; document.getElementById('followupWindow').value = settings.followupWindow || 'Same day'; profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); settingsBackdrop.hidden = false; document.getElementById('workspaceName').focus(); });
 function closeSettings() { settingsBackdrop.hidden = true; }
 document.getElementById('settingsClose').addEventListener('click', closeSettings);
 document.getElementById('cancelSettings').addEventListener('click', closeSettings);
@@ -91,10 +94,8 @@ function addActivity(icon, color, title, detail, status, statusClass = '') {
 }
 function renderActivities() {
   const data = readWorkspace();
-  if (!data.activities.length) return;
-  const existing = activityList.innerHTML;
   const generated = data.activities.map(item => `<div class="activity"><span class="activity-mark ${item.color}">${item.icon}</span><p><strong>${item.title}</strong><small>${item.detail} · ${timeLabel(new Date(item.at))}</small></p><span class="activity-status ${item.statusClass}">${item.status}</span></div>`).join('');
-  activityList.innerHTML = generated + existing;
+  activityList.innerHTML = generated + baseActivityMarkup;
 }
 
 document.getElementById('approveMessage').addEventListener('click', () => { addActivity('✓', 'green', 'Follow-up approved and scheduled', `${activeCustomer} · 11:30 AM`, 'Scheduled', 'done'); closeModal(); showToast(`Follow-up for ${activeCustomer} scheduled for 11:30 AM`); });
@@ -116,6 +117,7 @@ document.getElementById('seeAllActivity').addEventListener('click', () => showTo
 
 const askInput = document.getElementById('askInput');
 const askResponse = document.getElementById('askResponse');
+document.getElementById('askBtn').setAttribute('aria-label', 'Ask IndiFlow');
 function answerQuestion(question) {
   const q = question.toLowerCase();
   if (q.includes('risk') || q.includes('delayed')) askResponse.textContent = 'Sharma Electricals is the highest-value risk: ₹2,40,000 overdue by 18 days, with no active dispute.';
@@ -152,6 +154,7 @@ const invoiceEmpty = document.getElementById('invoiceEmpty');
 const invoiceSearch = document.getElementById('invoiceSearch');
 const invoiceFilter = document.getElementById('invoiceFilter');
 const invoiceBackdrop = document.getElementById('invoiceBackdrop');
+const invoiceError = document.getElementById('invoiceError');
 
 const starterInvoices = [
   { id: 'INV-1023', customer: 'Sharma Electricals', date: '2026-11-20', due: '2026-11-20', amount: 240000, status: 'overdue', note: 'Hindi WhatsApp follow-up recommended' },
@@ -202,7 +205,7 @@ invoiceRows.addEventListener('click', event => {
     saveInvoices(next); addActivity('✓', 'green', 'Invoice marked as paid', `${id} · ${next.find(item => item.id === id).customer}`, 'Completed', 'done'); renderInvoices(); showToast(`${id} marked as paid`);
   } else showToast(`${id} is already settled`);
 });
-function openInvoiceModal() { invoiceBackdrop.hidden = false; document.getElementById('newInvoiceNumber').focus(); }
+function openInvoiceModal() { invoiceError.textContent = ''; invoiceBackdrop.hidden = false; document.getElementById('newInvoiceNumber').focus(); }
 function closeInvoiceModal() { invoiceBackdrop.hidden = true; }
 document.getElementById('addInvoiceBtn').addEventListener('click', openInvoiceModal);
 document.getElementById('invoiceClose').addEventListener('click', closeInvoiceModal);
@@ -211,7 +214,10 @@ invoiceBackdrop.addEventListener('click', event => { if (event.target === invoic
 document.getElementById('invoiceForm').addEventListener('submit', event => {
   event.preventDefault();
   const record = { id: document.getElementById('newInvoiceNumber').value.trim().toUpperCase(), customer: document.getElementById('newInvoiceCustomer').value.trim(), date: new Date().toISOString().slice(0, 10), due: document.getElementById('newInvoiceDue').value, amount: Number(document.getElementById('newInvoiceAmount').value), status: 'due', note: 'Newly added invoice' };
-  saveInvoices([record, ...getInvoices()]); addActivity('□', 'blue', 'Invoice added to workspace', `${record.id} · ${record.customer}`, 'Processed'); event.target.reset(); closeInvoiceModal(); renderInvoices(); showToast(`${record.id} added to invoices`);
+  const existing = getInvoices();
+  if (!record.id || !record.customer || !Number.isFinite(record.amount) || record.amount <= 0 || !record.due) { invoiceError.textContent = 'Add a valid invoice number, customer, amount and due date.'; return; }
+  if (existing.some(item => item.id.toLowerCase() === record.id.toLowerCase())) { invoiceError.textContent = `${record.id} already exists in this workspace.`; return; }
+  saveInvoices([record, ...existing]); addActivity('□', 'blue', 'Invoice added to workspace', `${record.id} · ${record.customer}`, 'Processed'); event.target.reset(); closeInvoiceModal(); renderInvoices(); showToast(`${record.id} added to invoices`);
 });
 function getUsers() {
   try { return JSON.parse(localStorage.getItem(USERS_KEY)) || [{ name: 'Demo owner', email: 'demo@indiflow.in', password: 'indiflow123' }]; }
@@ -230,7 +236,15 @@ function setAuthMode(mode) {
   document.getElementById(isSignup ? 'showLogin' : 'showSignup').addEventListener('click', () => setAuthMode(isSignup ? 'login' : 'signup'));
   (isSignup ? signupName : loginEmail).focus();
 }
-function showApp() { authScreen.hidden = true; appShell.hidden = false; renderInvoices(); }
+function showApp() {
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+  const name = session.name || 'Workspace owner';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'IO';
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileAvatar').textContent = initials;
+  document.getElementById('topAvatar').textContent = initials;
+  authScreen.hidden = true; appShell.hidden = false; renderInvoices();
+}
 function showLogin() { authScreen.hidden = false; appShell.hidden = true; setAuthMode('login'); }
 function signIn(email, password) {
   const user = getUsers().find(item => item.email.toLowerCase() === email.toLowerCase());

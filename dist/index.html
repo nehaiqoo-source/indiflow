@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="fixes.css" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Skip to workspace</a>
     <section class="auth-screen" id="authScreen">
       <div class="auth-panel">
         <a class="brand auth-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span>Indi<span>Flow</span></span></a>
@@ -21,15 +22,15 @@
       <div class="login-panel">
         <div class="login-heading"><p class="eyebrow" id="authEyebrow">Welcome back</p><h2 id="authTitle">Sign in to IndiFlow</h2><p id="authSubtitle">Use your work email to open your workspace.</p></div>
         <form id="loginForm">
-          <label for="loginEmail">Work email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@company.com" required/>
-          <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" minlength="6" required/>
+          <label for="loginEmail">Work email</label><input id="loginEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com…" required/>
+          <label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Minimum 6 characters…" minlength="6" required/>
           <button class="primary-button login-button" type="submit">Sign in</button><p class="login-error" id="loginError" role="alert"></p>
         </form>
         <form id="signupForm" hidden>
-          <label for="signupName">Your name</label><input id="signupName" type="text" autocomplete="name" placeholder="Ankit Sharma" required/>
-          <label for="signupEmail">Work email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@company.com" required/>
-          <label for="signupPassword">Create password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required/>
-          <label for="signupConfirm">Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Type it again" minlength="6" required/>
+          <label for="signupName">Your name</label><input id="signupName" name="name" type="text" autocomplete="name" placeholder="Ankit Sharma…" required/>
+          <label for="signupEmail">Work email</label><input id="signupEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com…" required/>
+          <label for="signupPassword">Create password</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters…" minlength="6" required/>
+          <label for="signupConfirm">Confirm password</label><input id="signupConfirm" name="passwordConfirmation" type="password" autocomplete="new-password" placeholder="Type it again…" minlength="6" required/>
           <button class="primary-button login-button" type="submit">Create account</button><p class="login-error" id="signupError" role="alert"></p>
         </form>
         <button class="demo-button" id="demoLogin" type="button">Use demo account <span>demo@indiflow.in</span></button>
@@ -62,7 +63,7 @@
         <div class="sidebar-bottom">
           <div class="sie-card"><span class="status-dot"></span><div><strong>SIE connected</strong><small>Retrieval is live</small></div><span class="pulse"></span></div>
           <a class="nav-item" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
-          <div class="profile-row"><div class="avatar">IO</div><div><strong>Workspace owner</strong><small>Owner</small></div><button class="more-button" id="profileMenuBtn" aria-label="Open account menu" aria-expanded="false" aria-controls="profileMenu">•••</button></div>
+          <div class="profile-row"><div class="avatar" id="profileAvatar">IO</div><div><strong id="profileName">Workspace owner</strong><small>Owner</small></div><button class="more-button" id="profileMenuBtn" aria-label="Open account menu" aria-expanded="false" aria-controls="profileMenu">•••</button></div>
           <div class="popover profile-menu" id="profileMenu" hidden><button class="popover-item" id="settingsBtn"><span class="menu-symbol">⚙</span><span><strong>Account settings</strong><small>Workspace preferences</small></span></button><button class="popover-item" id="exportBtn"><span class="menu-symbol">↓</span><span><strong>Export demo data</strong><small>Download workspace activity</small></span></button><button class="popover-item" id="signOutBtn"><span class="menu-symbol">↗</span><span><strong>Sign out</strong><small>End this demo session</small></span></button></div>
         </div>
       </aside>
@@ -70,7 +71,7 @@
       <main class="main" id="top">
         <header class="topbar">
           <div class="crumb"><span>Workspace</span><i>/</i> Overview</div>
-          <div class="top-actions"><button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button><button class="help-button">? <span>Help</span></button><div class="avatar avatar-small">IO</div></div>
+          <div class="top-actions"><button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button><button class="help-button">? <span>Help</span></button><div class="avatar avatar-small" id="topAvatar">IO</div></div>
         </header>
 
         <section class="content" id="overview">
@@ -116,7 +117,7 @@
         <section class="invoice-view" id="invoices" hidden>
           <div class="invoice-head"><div><p class="eyebrow">Receivables</p><h1>Invoices</h1><p class="subtitle">A clear view of what is due, late and already paid.</p></div><button class="primary-button" id="addInvoiceBtn"><span>＋</span> Add invoice</button></div>
           <div class="invoice-stats"><article><span>Open invoices</span><strong id="openInvoiceCount">5</strong><small>₹4,28,600 outstanding</small></article><article><span>Overdue</span><strong class="red-text" id="overdueInvoiceCount">2</strong><small>Needs a follow-up</small></article><article><span>Paid this month</span><strong class="green-text" id="paidInvoiceCount">18</strong><small>₹6,12,400 collected</small></article></div>
-          <div class="invoice-toolbar"><div class="search-field"><span>⌕</span><input id="invoiceSearch" placeholder="Search invoices or customers"/></div><select class="filter-button" id="invoiceFilter"><option value="all">All statuses</option><option value="overdue">Overdue</option><option value="due">Due soon</option><option value="paid">Paid</option></select></div>
+          <div class="invoice-toolbar"><div class="search-field"><span aria-hidden="true">⌕</span><input id="invoiceSearch" name="invoiceSearch" autocomplete="off" placeholder="Search invoices or customers…"/></div><select class="filter-button" id="invoiceFilter" name="invoiceFilter"><option value="all">All statuses</option><option value="overdue">Overdue</option><option value="due">Due soon</option><option value="paid">Paid</option></select></div>
           <div class="invoice-card"><div class="invoice-table-head"><span>Invoice</span><span>Customer</span><span>Due date</span><span>Amount</span><span>Status</span><span></span></div><div id="invoiceRows"></div><div class="invoice-empty" id="invoiceEmpty" hidden>No invoices match this search.</div></div>
         </section>
       </main>
@@ -124,8 +125,8 @@
 
     <div class="modal-backdrop" id="modalBackdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose">×</button><p class="eyebrow">IndiFlow agent</p><h2 id="modalTitle">Draft follow-up</h2><p class="modal-intro" id="modalIntro">Personalized for Sharma Electricals using invoice terms and recent conversation context.</p><div class="message-preview" id="messagePreview">Namaste Sharma ji,<br/><br/>₹2,40,000 ka invoice <strong>INV-1023</strong> 18 din se pending hai. Agar payment process ho gaya ho to transaction details share kar dijiye. Agar koi issue hai, to hum payment schedule discuss kar sakte hain.<br/><br/>Dhanyavaad,<br/>Arora Supplies</div><div class="modal-actions"><button class="secondary-button" id="editMessage">Edit message</button><button class="primary-button" id="approveMessage">Approve & schedule</button></div></div></div>
     <div class="modal-backdrop" id="settingsBackdrop" hidden><div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><button class="modal-close" id="settingsClose">×</button><p class="eyebrow">Workspace settings</p><h2 id="settingsTitle">Account settings</h2><p class="modal-intro">These preferences control how IndiFlow prepares follow-ups for your team.</p><label class="field-label" for="workspaceName">Workspace name</label><input class="settings-input" id="workspaceName" value="Arora Supplies"/><label class="field-label" for="preferredLanguage">Preferred message language</label><select class="settings-input" id="preferredLanguage"><option>Hindi</option><option>Hinglish</option><option>English</option></select><label class="field-label" for="followupWindow">Default follow-up window</label><select class="settings-input" id="followupWindow"><option>Same day</option><option>Next business day</option><option>Within 3 days</option></select><div class="modal-actions"><button class="secondary-button" id="cancelSettings">Cancel</button><button class="primary-button" id="saveSettings">Save settings</button></div></div></div>
-    <div class="modal-backdrop" id="invoiceBackdrop" hidden><div class="modal invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle"><button class="modal-close" id="invoiceClose">×</button><p class="eyebrow">Invoice workspace</p><h2 id="invoiceModalTitle">Add invoice</h2><p class="modal-intro">Add a sample invoice to see it enter IndiFlow's priority queue.</p><form id="invoiceForm"><label class="field-label" for="newInvoiceNumber">Invoice number</label><input class="settings-input" id="newInvoiceNumber" placeholder="INV-1030" required/><label class="field-label" for="newInvoiceCustomer">Customer</label><input class="settings-input" id="newInvoiceCustomer" placeholder="Customer name" required/><label class="field-label" for="newInvoiceAmount">Amount</label><input class="settings-input" id="newInvoiceAmount" type="number" min="1" placeholder="50000" required/><label class="field-label" for="newInvoiceDue">Due date</label><input class="settings-input" id="newInvoiceDue" type="date" required/><div class="modal-actions"><button class="secondary-button" type="button" id="invoiceCancel">Cancel</button><button class="primary-button" type="submit">Add invoice</button></div></form></div></div>
-    <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop" id="invoiceBackdrop" hidden><div class="modal invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle"><button class="modal-close" id="invoiceClose" aria-label="Close add invoice form">×</button><p class="eyebrow">Invoice workspace</p><h2 id="invoiceModalTitle">Add invoice</h2><p class="modal-intro">Add a sample invoice to see it enter IndiFlow's priority queue.</p><form id="invoiceForm"><label class="field-label" for="newInvoiceNumber">Invoice number</label><input class="settings-input" id="newInvoiceNumber" name="invoiceNumber" placeholder="INV-1030…" required/><label class="field-label" for="newInvoiceCustomer">Customer</label><input class="settings-input" id="newInvoiceCustomer" name="customer" placeholder="Customer name…" required/><label class="field-label" for="newInvoiceAmount">Amount</label><input class="settings-input" id="newInvoiceAmount" name="amount" type="number" inputmode="decimal" min="1" placeholder="50000…" required/><label class="field-label" for="newInvoiceDue">Due date</label><input class="settings-input" id="newInvoiceDue" name="dueDate" type="date" required/><p class="login-error" id="invoiceError" role="alert"></p><div class="modal-actions"><button class="secondary-button" type="button" id="invoiceCancel">Cancel</button><button class="primary-button" type="submit">Add invoice</button></div></form></div></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>
   </body>
 </html>
