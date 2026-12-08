@@ -2,11 +2,15 @@
 
 Track 1 — Agentic Businesses in India
 
+Live demo: https://indiflow-credit-agent.palefort512.chatgpt.site
+
 IndiFlow is an AI-powered credit and customer follow-up agent for Indian businesses. It understands invoices, credit terms and multilingual WhatsApp conversations to decide which customers need attention, what message to send, and why.
 
 ## Current MVP
 
 - Receivables overview with amount, timing and follow-up signals
+- Signup and demo login flow with browser-persisted sessions
+- Invoice workspace with search, status filters, add invoice and mark paid
 - Customer priority queue
 - Explainable agent insight panel
 - Hindi follow-up draft with human approval
@@ -14,6 +18,7 @@ IndiFlow is an AI-powered credit and customer follow-up agent for Indian busines
 - Real local document import with invoice detection and persistent activity history
 - Approved follow-ups are persisted in the workspace activity stream
 - Responsive dashboard UI for the hackathon demo
+- Account settings, export, validation and accessible keyboard navigation
 
 ## Next build steps
 
