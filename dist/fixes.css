@@ -44,3 +44,7 @@
 .purple-dot { background: #7665f6; }
 .plus-dot { background: #293956; color: #aeb9d2; }
 .menu-symbol { color: #aeb9d2; background: #293956; }
+.settings-modal { max-width: 520px; }
+.field-label { display: block; color: #617087; font-size: 11px; font-weight: 600; margin: 15px 0 7px; }
+.settings-input { width: 100%; border: 1px solid #dfe4ec; border-radius: 8px; background: #fbfcfe; color: #26344a; padding: 11px 12px; outline: none; }
+.settings-input:focus { border-color: #8a7df4; box-shadow: 0 0 0 3px rgba(118,101,246,.12); }

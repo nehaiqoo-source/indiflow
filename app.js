@@ -22,6 +22,7 @@ const workspaceBtn = document.getElementById('workspaceBtn');
 const workspaceMenu = document.getElementById('workspaceMenu');
 const profileMenuBtn = document.getElementById('profileMenuBtn');
 const profileMenu = document.getElementById('profileMenu');
+const settingsBackdrop = document.getElementById('settingsBackdrop');
 let activeCustomer = 'Sharma Electricals';
 
 const customerMessages = {
@@ -70,7 +71,12 @@ function togglePopover(button, popover) {
 workspaceBtn.addEventListener('click', () => togglePopover(workspaceBtn, workspaceMenu));
 profileMenuBtn.addEventListener('click', () => togglePopover(profileMenuBtn, profileMenu));
 document.getElementById('newWorkspaceBtn').addEventListener('click', () => { workspaceMenu.hidden = true; workspaceBtn.setAttribute('aria-expanded', 'false'); showToast('Workspace creation will be available in the next release'); });
-document.getElementById('settingsBtn').addEventListener('click', () => { profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); showToast('Account settings are ready for connection'); });
+document.getElementById('settingsBtn').addEventListener('click', () => { profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); settingsBackdrop.hidden = false; document.getElementById('workspaceName').focus(); });
+function closeSettings() { settingsBackdrop.hidden = true; }
+document.getElementById('settingsClose').addEventListener('click', closeSettings);
+document.getElementById('cancelSettings').addEventListener('click', closeSettings);
+settingsBackdrop.addEventListener('click', event => { if (event.target === settingsBackdrop) closeSettings(); });
+document.getElementById('saveSettings').addEventListener('click', () => { const settings = { workspaceName: document.getElementById('workspaceName').value.trim() || 'Arora Supplies', language: document.getElementById('preferredLanguage').value, followupWindow: document.getElementById('followupWindow').value }; localStorage.setItem('indiflow-settings-v1', JSON.stringify(settings)); closeSettings(); showToast('Settings saved'); });
 document.getElementById('exportBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(readWorkspace(), null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'indiflow-workspace.json'; link.click(); URL.revokeObjectURL(link.href); showToast('Workspace activity exported'); });
 document.addEventListener('click', event => { if (!workspaceBtn.contains(event.target) && !workspaceMenu.contains(event.target)) { workspaceMenu.hidden = true; workspaceBtn.setAttribute('aria-expanded', 'false'); } if (!profileMenuBtn.contains(event.target) && !profileMenu.contains(event.target)) { profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); } });
 function readWorkspace() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { activities: [] }; } catch { return { activities: [] }; } }
