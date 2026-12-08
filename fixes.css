@@ -1,0 +1,46 @@
+.workspace-switcher {
+  width: calc(100% - 4px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.workspace-switcher:hover {
+  background: #192640;
+  border-color: #3a4a69;
+}
+
+.more-button {
+  margin-left: auto;
+  color: #7e8ca5;
+  background: none;
+  font-size: 15px;
+  letter-spacing: 2px;
+  padding: 8px;
+}
+
+.more-button:hover { color: #fff; }
+
+.popover {
+  position: absolute;
+  z-index: 8;
+  background: #1b2944;
+  border: 1px solid #334563;
+  border-radius: 11px;
+  box-shadow: 0 18px 45px rgba(5, 12, 29, .28);
+  padding: 8px;
+}
+
+.workspace-menu { top: 91px; left: 16px; width: 214px; }
+.profile-menu { bottom: 73px; left: 16px; width: 214px; }
+.popover[hidden] { display: none; }
+.popover-label { color: #8290a8; font-size: 10px; margin: 6px 9px 5px; }
+.popover-item { display: flex; align-items: center; gap: 9px; width: 100%; background: transparent; color: #cbd4e3; text-align: left; border-radius: 7px; padding: 9px; }
+.popover-item:hover, .popover-item.active { background: #273858; }
+.popover-item strong { display: block; color: #edf2fb; font-size: 11px; }
+.popover-item small { display: block; color: #8796af; font-size: 10px; margin-top: 3px; }
+.check { margin-left: auto; color: #68d4b5; }
+.workspace-dot, .menu-symbol { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+.purple-dot { background: #7665f6; }
+.plus-dot { background: #293956; color: #aeb9d2; }
+.menu-symbol { color: #aeb9d2; background: #293956; }
