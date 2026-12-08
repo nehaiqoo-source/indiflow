@@ -75,6 +75,9 @@
 .demo-button span { display: block; font-weight: 400; color: #8a82c8; margin-top: 4px; }
 .login-note { color: #98a3b3; text-align: center; font-size: 10px; }
 .login-note code { color: #5e6c82; background: #eef0f5; border-radius: 4px; padding: 2px 4px; }
+.auth-switch { color: #8793a5; text-align: center; font-size: 11px; margin: 18px 0 4px; }
+.auth-switch button { border: 0; background: transparent; color: #6758db; font: inherit; font-weight: 700; padding: 0 0 2px; border-bottom: 1px solid #c9c2f5; cursor: pointer; }
+.auth-switch button:focus-visible { outline: 2px solid #7665f6; outline-offset: 3px; }
 .invoice-view { padding: 42px clamp(28px, 4vw, 62px) 60px; max-width: 1540px; margin: auto; }
 .invoice-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; }
 .invoice-head h1 { font: 600 36px 'Space Grotesk', sans-serif; letter-spacing: -.05em; margin: 0; }

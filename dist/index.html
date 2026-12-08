@@ -18,7 +18,24 @@
         <div class="auth-copy"><p class="eyebrow">Credit follow-ups, with context</p><h1>Know who to call.<br/><span>Know what to say.</span></h1><p>IndiFlow helps Indian businesses turn overdue invoices into clear next steps.</p></div>
         <div class="auth-proof"><span>✦</span><div><strong>Demo workspace ready</strong><small>Explore invoices, priorities and agent drafts</small></div></div>
       </div>
-      <div class="login-panel"><div class="login-heading"><p class="eyebrow">Welcome back</p><h2>Sign in to IndiFlow</h2><p>Use the demo account to open the product.</p></div><form id="loginForm"><label for="loginEmail">Work email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@company.com" required/><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" minlength="6" required/><button class="primary-button login-button" type="submit">Sign in</button><p class="login-error" id="loginError" role="alert"></p></form><button class="demo-button" id="demoLogin" type="button">Use demo account <span>demo@indiflow.in</span></button><p class="login-note">Demo password: <code>indiflow123</code></p></div>
+      <div class="login-panel">
+        <div class="login-heading"><p class="eyebrow" id="authEyebrow">Welcome back</p><h2 id="authTitle">Sign in to IndiFlow</h2><p id="authSubtitle">Use your work email to open your workspace.</p></div>
+        <form id="loginForm">
+          <label for="loginEmail">Work email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@company.com" required/>
+          <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" minlength="6" required/>
+          <button class="primary-button login-button" type="submit">Sign in</button><p class="login-error" id="loginError" role="alert"></p>
+        </form>
+        <form id="signupForm" hidden>
+          <label for="signupName">Your name</label><input id="signupName" type="text" autocomplete="name" placeholder="Ankit Sharma" required/>
+          <label for="signupEmail">Work email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@company.com" required/>
+          <label for="signupPassword">Create password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required/>
+          <label for="signupConfirm">Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Type it again" minlength="6" required/>
+          <button class="primary-button login-button" type="submit">Create account</button><p class="login-error" id="signupError" role="alert"></p>
+        </form>
+        <button class="demo-button" id="demoLogin" type="button">Use demo account <span>demo@indiflow.in</span></button>
+        <p class="auth-switch" id="authSwitch">New to IndiFlow? <button type="button" id="showSignup">Create an account</button></p>
+        <p class="login-note">Demo password: <code>indiflow123</code></p>
+      </div>
     </section>
     <div class="app-shell" id="appShell" hidden>
       <aside class="sidebar">

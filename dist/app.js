@@ -127,6 +127,7 @@ document.querySelectorAll('.suggestions button').forEach(button => button.addEve
 renderActivities();
 
 const SESSION_KEY = 'indiflow-session-v1';
+const USERS_KEY = 'indiflow-users-v1';
 const INVOICE_KEY = 'indiflow-invoices-v1';
 const authScreen = document.getElementById('authScreen');
 const appShell = document.getElementById('appShell');
@@ -134,6 +135,16 @@ const loginForm = document.getElementById('loginForm');
 const loginEmail = document.getElementById('loginEmail');
 const loginPassword = document.getElementById('loginPassword');
 const loginError = document.getElementById('loginError');
+const signupForm = document.getElementById('signupForm');
+const signupName = document.getElementById('signupName');
+const signupEmail = document.getElementById('signupEmail');
+const signupPassword = document.getElementById('signupPassword');
+const signupConfirm = document.getElementById('signupConfirm');
+const signupError = document.getElementById('signupError');
+const authEyebrow = document.getElementById('authEyebrow');
+const authTitle = document.getElementById('authTitle');
+const authSubtitle = document.getElementById('authSubtitle');
+const authSwitch = document.getElementById('authSwitch');
 const invoiceView = document.getElementById('invoices');
 const overviewView = document.getElementById('overview');
 const invoiceRows = document.getElementById('invoiceRows');
@@ -202,13 +213,41 @@ document.getElementById('invoiceForm').addEventListener('submit', event => {
   const record = { id: document.getElementById('newInvoiceNumber').value.trim().toUpperCase(), customer: document.getElementById('newInvoiceCustomer').value.trim(), date: new Date().toISOString().slice(0, 10), due: document.getElementById('newInvoiceDue').value, amount: Number(document.getElementById('newInvoiceAmount').value), status: 'due', note: 'Newly added invoice' };
   saveInvoices([record, ...getInvoices()]); addActivity('□', 'blue', 'Invoice added to workspace', `${record.id} · ${record.customer}`, 'Processed'); event.target.reset(); closeInvoiceModal(); renderInvoices(); showToast(`${record.id} added to invoices`);
 });
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY)) || [{ name: 'Demo owner', email: 'demo@indiflow.in', password: 'indiflow123' }]; }
+  catch { return [{ name: 'Demo owner', email: 'demo@indiflow.in', password: 'indiflow123' }]; }
+}
+function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function setAuthMode(mode) {
+  const isSignup = mode === 'signup';
+  loginForm.hidden = isSignup;
+  signupForm.hidden = !isSignup;
+  document.getElementById('demoLogin').hidden = isSignup;
+  authEyebrow.textContent = isSignup ? 'Start with IndiFlow' : 'Welcome back';
+  authTitle.textContent = isSignup ? 'Create your workspace' : 'Sign in to IndiFlow';
+  authSubtitle.textContent = isSignup ? 'Set up your account and start organising collections.' : 'Use your work email to open your workspace.';
+  authSwitch.innerHTML = isSignup ? 'Already have an account? <button type="button" id="showLogin">Sign in</button>' : 'New to IndiFlow? <button type="button" id="showSignup">Create an account</button>';
+  document.getElementById(isSignup ? 'showLogin' : 'showSignup').addEventListener('click', () => setAuthMode(isSignup ? 'login' : 'signup'));
+  (isSignup ? signupName : loginEmail).focus();
+}
 function showApp() { authScreen.hidden = true; appShell.hidden = false; renderInvoices(); }
-function showLogin() { authScreen.hidden = false; appShell.hidden = true; }
+function showLogin() { authScreen.hidden = false; appShell.hidden = true; setAuthMode('login'); }
 function signIn(email, password) {
+  const user = getUsers().find(item => item.email.toLowerCase() === email.toLowerCase());
   if (!email.includes('@') || password.length < 6) { loginError.textContent = 'Enter a valid work email and a 6-character password.'; return; }
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ email, signedInAt: new Date().toISOString() })); loginError.textContent = ''; showApp();
+  if (!user || user.password !== password) { loginError.textContent = 'We could not match those details. Create an account or use the demo account.'; return; }
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email, signedInAt: new Date().toISOString() })); loginError.textContent = ''; showApp();
 }
 loginForm.addEventListener('submit', event => { event.preventDefault(); signIn(loginEmail.value.trim(), loginPassword.value); });
 document.getElementById('demoLogin').addEventListener('click', () => { loginEmail.value = 'demo@indiflow.in'; loginPassword.value = 'indiflow123'; signIn(loginEmail.value, loginPassword.value); });
+signupForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = signupName.value.trim(); const email = signupEmail.value.trim().toLowerCase(); const password = signupPassword.value;
+  if (name.length < 2 || !email.includes('@') || password.length < 6) { signupError.textContent = 'Add your name, a valid email and a 6-character password.'; return; }
+  if (password !== signupConfirm.value) { signupError.textContent = 'Passwords do not match.'; return; }
+  if (getUsers().some(user => user.email.toLowerCase() === email)) { signupError.textContent = 'An account with this email already exists. Sign in instead.'; return; }
+  saveUsers([...getUsers(), { name, email, password }]); localStorage.setItem(SESSION_KEY, JSON.stringify({ name, email, signedInAt: new Date().toISOString() })); signupError.textContent = ''; showApp(); showToast(`Welcome to IndiFlow, ${name.split(' ')[0]}`);
+});
 document.getElementById('signOutBtn').addEventListener('click', () => { localStorage.removeItem(SESSION_KEY); profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); showLogin(); showToast('Signed out of IndiFlow'); });
+if (!localStorage.getItem(USERS_KEY)) saveUsers([{ name: 'Demo owner', email: 'demo@indiflow.in', password: 'indiflow123' }]);
 if (localStorage.getItem(SESSION_KEY)) showApp(); else showLogin();
