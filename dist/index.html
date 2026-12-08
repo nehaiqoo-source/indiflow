@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1324" />
+    <title>IndiFlow — Collections, with context</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#top" aria-label="IndiFlow home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>Indi<span>Flow</span></span>
+        </a>
+        <div class="workspace-switcher">
+          <div class="avatar avatar-small">AS</div>
+          <div><strong>Arora Supplies</strong><small>Workspace</small></div>
+          <span class="chevron">⌄</span>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+          <p class="nav-label">Workspace</p>
+          <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
+          <a class="nav-item" href="#customers"><span class="nav-icon">◉</span>Customers <b>12</b></a>
+          <a class="nav-item" href="#invoices"><span class="nav-icon">▤</span>Invoices</a>
+          <a class="nav-item" href="#conversations"><span class="nav-icon">⌁</span>Conversations</a>
+          <p class="nav-label nav-label-spaced">Agent tools</p>
+          <a class="nav-item" href="#agent"><span class="nav-icon">✦</span>Ask IndiFlow</a>
+          <a class="nav-item" href="#documents"><span class="nav-icon">□</span>Documents</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sie-card"><span class="status-dot"></span><div><strong>SIE connected</strong><small>Retrieval is live</small></div><span class="pulse"></span></div>
+          <a class="nav-item" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
+          <div class="profile-row"><div class="avatar">AS</div><div><strong>Ankit Sharma</strong><small>Owner</small></div><span class="more">•••</span></div>
+        </div>
+      </aside>
+
+      <main class="main" id="top">
+        <header class="topbar">
+          <div class="crumb"><span>Workspace</span><i>/</i> Overview</div>
+          <div class="top-actions"><button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button><button class="help-button">? <span>Help</span></button><div class="avatar avatar-small">AS</div></div>
+        </header>
+
+        <section class="content" id="overview">
+          <div class="welcome-row">
+            <div><p class="eyebrow">Tuesday, 08 December 2026</p><h1>Good morning, Ankit<span class="wave">✦</span></h1><p class="subtitle">Here’s the clearest path to today’s cash flow.</p></div>
+            <button class="primary-button" id="uploadBtn"><span>＋</span> Add document</button>
+            <input id="fileInput" type="file" accept=".pdf,.txt,.csv,.json,.png,.jpg,.jpeg" hidden />
+          </div>
+
+          <div class="signal-strip"><div class="signal-icon">✦</div><div><strong>IndiFlow found 3 actions worth your attention.</strong><p>Two payments are at risk this week. One customer is waiting on a simple document.</p></div><button class="text-button" id="viewActions">View actions <span>→</span></button></div>
+
+          <div class="metrics-grid">
+            <article class="metric-card featured"><div class="metric-top"><span>Outstanding receivables</span><span class="metric-icon">₹</span></div><strong>₹8,42,600</strong><div class="metric-foot"><span class="trend up">↑ 12.4%</span><span>vs last month</span></div><div class="sparkline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Due this week</span><span class="metric-icon amber">◷</span></div><strong>₹1,86,400</strong><div class="metric-foot"><span class="trend warn">5 invoices</span><span>across 4 customers</span></div><div class="mini-bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:78%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:74%"></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Follow-ups completed</span><span class="metric-icon green">✓</span></div><strong>18 <em>/ 24</em></strong><div class="metric-foot"><span class="trend green-text">75% complete</span><span>this week</span></div><div class="progress"><span style="width:75%"></span></div></article>
+          </div>
+
+          <div class="section-heading" id="customers"><div><h2>Today’s priority queue</h2><p>Ranked by amount, timing and relationship context.</p></div><button class="filter-button">All customers <span>⌄</span></button></div>
+          <div class="dashboard-grid">
+            <section class="queue-card">
+              <div class="queue-header"><span>Customer</span><span>Recommended next step</span><span>Amount at stake</span><span></span></div>
+              <button class="queue-row selected" data-customer="Sharma Electricals"><div class="customer-cell"><div class="customer-avatar orange">SE</div><div><strong>Sharma Electricals</strong><small>Invoice #INV-1023 · 18 days overdue</small></div></div><div class="action-cell"><span class="priority high">High priority</span><span>Send a polite Hindi reminder</span></div><strong class="amount">₹2,40,000</strong><span class="row-arrow">→</span></button>
+              <button class="queue-row" data-customer="Maya Retail"><div class="customer-cell"><div class="customer-avatar lavender">MR</div><div><strong>Maya Retail</strong><small>Invoice #INV-1018 · due tomorrow</small></div></div><div class="action-cell"><span class="priority medium">Watch closely</span><span>Confirm payment schedule</span></div><strong class="amount">₹86,400</strong><span class="row-arrow">→</span></button>
+              <button class="queue-row" data-customer="Navrang Foods"><div class="customer-cell"><div class="customer-avatar green-avatar">NF</div><div><strong>Navrang Foods</strong><small>Invoice #INV-1009 · 9 days overdue</small></div></div><div class="action-cell"><span class="priority medium">Follow up</span><span>Ask about delivery receipt</span></div><strong class="amount">₹62,800</strong><span class="row-arrow">→</span></button>
+              <button class="queue-row" data-customer="Kohli Hardware"><div class="customer-cell"><div class="customer-avatar blue">KH</div><div><strong>Kohli Hardware</strong><small>Invoice #INV-0998 · due in 3 days</small></div></div><div class="action-cell"><span class="priority low">On track</span><span>Send a friendly nudge</span></div><strong class="amount">₹38,200</strong><span class="row-arrow">→</span></button>
+              <div class="queue-footer"><button class="text-button" id="viewAllBtn">View all customers <span>→</span></button><span id="queueUpdated">Updated just now</span></div>
+            </section>
+
+            <aside class="insight-card" id="agent">
+              <div class="insight-header"><div><p class="eyebrow">Agent insight</p><h3 id="insightName">Why Sharma Electricals?</h3></div><span class="spark-badge">✦</span></div>
+              <p class="insight-copy" id="insightCopy">This account is the clearest opportunity to unlock cash today.</p>
+              <div class="reason-list" id="reasonList"><div><span class="reason-icon red">₹</span><p><strong>₹2,40,000</strong><small>is now 18 days overdue</small></p></div><div><span class="reason-icon amber">⌁</span><p><strong>Usually responds on WhatsApp</strong><small>last reply was in Hindi</small></p></div><div><span class="reason-icon teal">✓</span><p><strong>No active dispute found</strong><small>from 7 related conversations</small></p></div></div>
+              <div class="confidence"><span>Confidence</span><strong id="confidenceValue">94%</strong><div class="confidence-bar"><span id="confidenceBar" style="width:94%"></span></div></div>
+              <button class="outline-button" id="draftBtn">Draft follow-up <span>→</span></button>
+            </aside>
+          </div>
+
+          <section class="bottom-grid" id="conversations">
+            <article class="activity-card"><div class="section-heading compact"><div><h2>Recent activity</h2><p>What your team and IndiFlow handled.</p></div><button class="text-button" id="seeAllActivity">See all <span>→</span></button></div><div class="activity-list" id="activityList"><div class="activity"><span class="activity-mark purple">✦</span><p><strong>IndiFlow drafted a payment reminder</strong><small>For Sharma Electricals · 2 minutes ago</small></p><span class="activity-status">Ready to review</span></div><div class="activity"><span class="activity-mark green">✓</span><p><strong>Payment received from Vardhman Traders</strong><small>₹54,000 · Today, 10:42 AM</small></p><span class="activity-status done">Completed</span></div><div class="activity"><span class="activity-mark blue">□</span><p><strong>New invoice imported</strong><small>INV-1026 · Maya Retail · Today, 9:18 AM</small></p><span class="activity-status">Processed</span></div></div></article>
+            <article class="ask-card"><div class="ask-orbit">✦</div><p class="eyebrow">Ask IndiFlow</p><h2>What do you want to know?</h2><div class="ask-input"><input id="askInput" placeholder="e.g. Who should I call first today?"/><button id="askBtn">→</button></div><div class="suggestions"><button>Who is at risk this week?</button><button>Show delayed payments</button></div><div class="ask-response" id="askResponse"></div></article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose">×</button><p class="eyebrow">IndiFlow agent</p><h2 id="modalTitle">Draft follow-up</h2><p class="modal-intro">Personalized for Sharma Electricals using invoice terms and recent conversation context.</p><div class="message-preview">Namaste Sharma ji,<br/><br/>₹2,40,000 ka invoice <strong>INV-1023</strong> 18 din se pending hai. Agar payment process ho gaya ho to transaction details share kar dijiye. Agar koi issue hai, to hum payment schedule discuss kar sakte hain.<br/><br/>Dhanyavaad,<br/>Arora Supplies</div><div class="modal-actions"><button class="secondary-button" id="editMessage">Edit message</button><button class="primary-button" id="approveMessage">Approve & schedule</button></div></div></div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
