@@ -19,13 +19,12 @@ IndiFlow is an AI-powered credit and customer follow-up agent for Indian busines
 - Approved follow-ups are persisted in the workspace activity stream
 - Responsive dashboard UI for the hackathon demo
 - Account settings, export, validation and accessible keyboard navigation
+- Structured invoice extraction from text, CSV and JSON-like imports
+- Mock WhatsApp and payment events for an end-to-end collection workflow
 
-## Next build steps
+## Integration boundary
 
-1. Connect Superlinked SIE for retrieval, classification and reranking.
-2. Add structured invoice field extraction and customer/conversation data persistence.
-3. Replace demo actions with mock WhatsApp and payment APIs.
-4. Add a short end-to-end demo script and evaluation evidence.
+The SIE adapter is in `sie-client.js`. It is ready for a backend-owned endpoint and short-lived credentials. The public demo uses deterministic local ranking and extraction until those credentials are available. See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and [EVALUATION.md](EVALUATION.md) for the walkthrough and evidence checklist.
 
 ## Run locally
 

@@ -6,6 +6,7 @@ const customerData = {
 };
 
 const STORAGE_KEY = 'indiflow-workspace-v1';
+const CONTEXT_KEY = 'indiflow-context-v1';
 const activityList = document.getElementById('activityList');
 const baseActivityMarkup = activityList.innerHTML;
 const fileInput = document.getElementById('fileInput');
@@ -80,10 +81,12 @@ document.getElementById('settingsClose').addEventListener('click', closeSettings
 document.getElementById('cancelSettings').addEventListener('click', closeSettings);
 settingsBackdrop.addEventListener('click', event => { if (event.target === settingsBackdrop) closeSettings(); });
 document.getElementById('saveSettings').addEventListener('click', () => { const settings = { workspaceName: document.getElementById('workspaceName').value.trim() || 'Arora Supplies', language: document.getElementById('preferredLanguage').value, followupWindow: document.getElementById('followupWindow').value }; localStorage.setItem('indiflow-settings-v1', JSON.stringify(settings)); closeSettings(); showToast('Settings saved'); });
-document.getElementById('exportBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(readWorkspace(), null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'indiflow-workspace.json'; link.click(); URL.revokeObjectURL(link.href); showToast('Workspace activity exported'); });
+document.getElementById('exportBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify({ ...readWorkspace(), context: getContext(), invoices: getInvoices() }, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'indiflow-workspace.json'; link.click(); URL.revokeObjectURL(link.href); showToast('Workspace data exported'); });
 document.addEventListener('click', event => { if (!workspaceBtn.contains(event.target) && !workspaceMenu.contains(event.target)) { workspaceMenu.hidden = true; workspaceBtn.setAttribute('aria-expanded', 'false'); } if (!profileMenuBtn.contains(event.target) && !profileMenu.contains(event.target)) { profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); } });
 function readWorkspace() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { activities: [] }; } catch { return { activities: [] }; } }
 function saveWorkspace(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getContext() { try { return JSON.parse(localStorage.getItem(CONTEXT_KEY)) || { documents: [], conversations: [] }; } catch { return { documents: [], conversations: [] }; } }
+function saveContext(data) { localStorage.setItem(CONTEXT_KEY, JSON.stringify(data)); }
 function timeLabel(date = new Date()) { return `Today, ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; }
 function addActivity(icon, color, title, detail, status, statusClass = '') {
   const data = readWorkspace();
@@ -98,17 +101,37 @@ function renderActivities() {
   activityList.innerHTML = generated + baseActivityMarkup;
 }
 
-document.getElementById('approveMessage').addEventListener('click', () => { addActivity('✓', 'green', 'Follow-up approved and scheduled', `${activeCustomer} · 11:30 AM`, 'Scheduled', 'done'); closeModal(); showToast(`Follow-up for ${activeCustomer} scheduled for 11:30 AM`); });
+function mockWhatsAppSend(customer, message) { return { id: `wa_${Date.now()}`, channel: 'whatsapp', customer, message, status: 'queued', at: new Date().toISOString() }; }
+function mockPaymentCheck(invoiceId) { return { id: `pay_${Date.now()}`, invoiceId, provider: 'mock-payment-api', status: 'scheduled', nextCheck: 'tomorrow at 10:00 AM' }; }
+document.getElementById('approveMessage').addEventListener('click', () => { const outbound = mockWhatsAppSend(activeCustomer, document.getElementById('messagePreview').innerText); const payment = mockPaymentCheck(customerMessages[activeCustomer]?.[1].match(/INV-\d+/)?.[0] || 'invoice'); addActivity('⌁', 'blue', 'WhatsApp follow-up queued', `${activeCustomer} · ${outbound.id}`, 'Mock sent'); addActivity('₹', 'amber', 'Payment status check scheduled', `${payment.invoiceId} · ${payment.nextCheck}`, 'Mock API'); addActivity('✓', 'green', 'Follow-up approved and scheduled', `${activeCustomer} · 11:30 AM`, 'Scheduled', 'done'); closeModal(); showToast(`Follow-up for ${activeCustomer} queued`); });
 document.getElementById('editMessage').addEventListener('click', () => showToast('Message editor is coming next')); 
 document.getElementById('uploadBtn').addEventListener('click', () => fileInput.click());
+function parseInvoiceDocument(rawText, fileName = '') {
+  let data = {};
+  try { const parsed = JSON.parse(rawText); data = Array.isArray(parsed) ? parsed[0] || {} : parsed; } catch { /* CSV and plain text use the patterns below. */ }
+  const source = `${fileName}\n${rawText}`;
+  const id = String(data.invoiceNumber || data.invoice_number || data.invoice || data.id || source.match(/INV[-\s]?[0-9]+/i)?.[0] || '').replace(/\s/g, '').toUpperCase();
+  const customer = String(data.customer || data.customerName || data.customer_name || source.match(/(?:customer|client)\s*[:,-]\s*([^\n,]+)/i)?.[1] || '').trim();
+  const amountRaw = data.amount || data.total || data.invoiceAmount || source.match(/(?:amount|total|grand total)\s*[:₹$\s]*([0-9,]+(?:\.\d+)?)/i)?.[1] || '';
+  const amount = Number(String(amountRaw).replace(/[^0-9.]/g, ''));
+  const due = String(data.dueDate || data.due_date || data.due || source.match(/(?:due date|due)\s*[:,-]\s*(\d{4}-\d{2}-\d{2})/i)?.[1] || '').trim();
+  if (!id || !customer || !Number.isFinite(amount) || amount <= 0 || !due) return null;
+  return { id, customer, amount, due, date: new Date().toISOString().slice(0, 10), status: 'due', note: `Extracted from ${fileName || 'document'}` };
+}
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
   const text = file.type.startsWith('text/') || /json|csv/.test(file.type) ? await file.text() : '';
   const looksLikeInvoice = /invoice|inv-|amount|due|gst|payment/i.test(`${file.name} ${text}`);
-  addActivity('□', 'blue', 'New document imported', `${file.name} · ${looksLikeInvoice ? 'invoice fields detected' : 'ready for review'}`, 'Processed');
+  const extracted = looksLikeInvoice ? parseInvoiceDocument(text, file.name) : null;
+  const context = getContext();
+  context.documents.unshift({ name: file.name, importedAt: new Date().toISOString(), extracted: Boolean(extracted) });
+  if (text) context.conversations.unshift({ source: file.name, excerpt: text.slice(0, 280), importedAt: new Date().toISOString() });
+  context.documents = context.documents.slice(0, 20); context.conversations = context.conversations.slice(0, 20); saveContext(context);
+  if (extracted) addInvoiceRecord(extracted);
+  addActivity('□', 'blue', 'New document imported', `${file.name} · ${extracted ? `${extracted.id} fields extracted` : looksLikeInvoice ? 'invoice fields detected' : 'ready for review'}`, 'Processed');
   queueUpdated.textContent = 'Updated just now';
-  showToast(`${file.name} imported. IndiFlow is ready to extract fields.`);
+  showToast(extracted ? `${extracted.id} extracted and added to invoices` : `${file.name} imported. IndiFlow is ready to review it.`);
   fileInput.value = '';
 });
 document.getElementById('viewActions').addEventListener('click', () => document.getElementById('customers').scrollIntoView({ behavior: 'smooth' }));
@@ -166,6 +189,13 @@ const starterInvoices = [
 
 function getInvoices() { try { return JSON.parse(localStorage.getItem(INVOICE_KEY)) || starterInvoices; } catch { return starterInvoices; } }
 function saveInvoices(data) { localStorage.setItem(INVOICE_KEY, JSON.stringify(data)); }
+function addInvoiceRecord(record) {
+  const existing = getInvoices();
+  if (existing.some(item => item.id.toLowerCase() === record.id.toLowerCase())) return false;
+  saveInvoices([record, ...existing]);
+  if (invoiceRows && !invoiceView.hidden) renderInvoices();
+  return true;
+}
 function money(value) { return `₹${new Intl.NumberFormat('en-IN').format(value)}`; }
 function prettyDate(value) { return new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function invoiceStatusLabel(status) { return status === 'overdue' ? 'Overdue' : status === 'due' ? 'Due soon' : 'Paid'; }
