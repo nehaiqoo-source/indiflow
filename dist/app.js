@@ -125,3 +125,90 @@ document.getElementById('askBtn').addEventListener('click', () => answerQuestion
 askInput.addEventListener('keydown', e => { if (e.key === 'Enter') answerQuestion(askInput.value); });
 document.querySelectorAll('.suggestions button').forEach(button => button.addEventListener('click', () => { askInput.value = button.textContent; answerQuestion(button.textContent); }));
 renderActivities();
+
+const SESSION_KEY = 'indiflow-session-v1';
+const INVOICE_KEY = 'indiflow-invoices-v1';
+const authScreen = document.getElementById('authScreen');
+const appShell = document.getElementById('appShell');
+const loginForm = document.getElementById('loginForm');
+const loginEmail = document.getElementById('loginEmail');
+const loginPassword = document.getElementById('loginPassword');
+const loginError = document.getElementById('loginError');
+const invoiceView = document.getElementById('invoices');
+const overviewView = document.getElementById('overview');
+const invoiceRows = document.getElementById('invoiceRows');
+const invoiceEmpty = document.getElementById('invoiceEmpty');
+const invoiceSearch = document.getElementById('invoiceSearch');
+const invoiceFilter = document.getElementById('invoiceFilter');
+const invoiceBackdrop = document.getElementById('invoiceBackdrop');
+
+const starterInvoices = [
+  { id: 'INV-1023', customer: 'Sharma Electricals', date: '2026-11-20', due: '2026-11-20', amount: 240000, status: 'overdue', note: 'Hindi WhatsApp follow-up recommended' },
+  { id: 'INV-1018', customer: 'Maya Retail', date: '2026-11-25', due: '2026-12-09', amount: 86400, status: 'due', note: 'Customer promised payment on Friday' },
+  { id: 'INV-1009', customer: 'Navrang Foods', date: '2026-11-15', due: '2026-11-29', amount: 62800, status: 'overdue', note: 'Delivery receipt needs confirmation' },
+  { id: 'INV-0998', customer: 'Kohli Hardware', date: '2026-11-28', due: '2026-12-11', amount: 38200, status: 'due', note: 'Usually pays on time' },
+  { id: 'INV-0991', customer: 'Vardhman Traders', date: '2026-11-05', due: '2026-11-19', amount: 54000, status: 'paid', note: 'Payment received' }
+];
+
+function getInvoices() { try { return JSON.parse(localStorage.getItem(INVOICE_KEY)) || starterInvoices; } catch { return starterInvoices; } }
+function saveInvoices(data) { localStorage.setItem(INVOICE_KEY, JSON.stringify(data)); }
+function money(value) { return `₹${new Intl.NumberFormat('en-IN').format(value)}`; }
+function prettyDate(value) { return new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function invoiceStatusLabel(status) { return status === 'overdue' ? 'Overdue' : status === 'due' ? 'Due soon' : 'Paid'; }
+function renderInvoices() {
+  const query = invoiceSearch.value.trim().toLowerCase();
+  const filter = invoiceFilter.value;
+  const all = getInvoices();
+  const filtered = all.filter(item => (filter === 'all' || item.status === filter) && `${item.id} ${item.customer}`.toLowerCase().includes(query));
+  invoiceRows.innerHTML = filtered.map(item => `<div class="invoice-row"><div class="invoice-number"><strong>${item.id}</strong><small>Issued ${prettyDate(item.date)}</small></div><div class="invoice-customer"><strong>${item.customer}</strong><small>${item.note}</small></div><div class="invoice-due"><strong>${prettyDate(item.due)}</strong><small>${item.status === 'overdue' ? 'Payment overdue' : item.status === 'paid' ? 'Settled' : 'Payment expected'}</small></div><strong class="invoice-amount">${money(item.amount)}</strong><span class="invoice-status ${item.status}">${invoiceStatusLabel(item.status)}</span><button class="invoice-actions" data-invoice-action="${item.status === 'paid' ? 'view' : 'paid'}" data-invoice-id="${item.id}" aria-label="${item.status === 'paid' ? 'View' : 'Mark paid'} ${item.id}">${item.status === 'paid' ? '⌁' : '✓'}</button></div>`).join('');
+  invoiceEmpty.hidden = filtered.length !== 0;
+  const open = all.filter(item => item.status !== 'paid');
+  document.getElementById('openInvoiceCount').textContent = open.length;
+  document.getElementById('overdueInvoiceCount').textContent = all.filter(item => item.status === 'overdue').length;
+  document.getElementById('paidInvoiceCount').textContent = 18 + all.filter(item => item.status === 'paid').length - 1;
+}
+function showView(name) {
+  const isInvoices = name === 'invoices';
+  overviewView.hidden = isInvoices;
+  invoiceView.hidden = !isInvoices;
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.getAttribute('href') === `#${name}` || (!isInvoices && item.getAttribute('href') === '#overview')));
+  if (isInvoices) renderInvoices();
+}
+document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', event => {
+  const href = item.getAttribute('href');
+  if (href === '#invoices') { event.preventDefault(); showView('invoices'); }
+  else if (href === '#overview' || href === '#customers' || href === '#conversations' || href === '#agent' || href === '#documents') { event.preventDefault(); showView('overview'); document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (href === '#settings') { event.preventDefault(); document.getElementById('settingsBtn').click(); }
+}));
+invoiceSearch.addEventListener('input', renderInvoices);
+invoiceFilter.addEventListener('change', renderInvoices);
+invoiceRows.addEventListener('click', event => {
+  const button = event.target.closest('[data-invoice-action]');
+  if (!button) return;
+  const id = button.dataset.invoiceId;
+  if (button.dataset.invoiceAction === 'paid') {
+    const next = getInvoices().map(item => item.id === id ? { ...item, status: 'paid' } : item);
+    saveInvoices(next); addActivity('✓', 'green', 'Invoice marked as paid', `${id} · ${next.find(item => item.id === id).customer}`, 'Completed', 'done'); renderInvoices(); showToast(`${id} marked as paid`);
+  } else showToast(`${id} is already settled`);
+});
+function openInvoiceModal() { invoiceBackdrop.hidden = false; document.getElementById('newInvoiceNumber').focus(); }
+function closeInvoiceModal() { invoiceBackdrop.hidden = true; }
+document.getElementById('addInvoiceBtn').addEventListener('click', openInvoiceModal);
+document.getElementById('invoiceClose').addEventListener('click', closeInvoiceModal);
+document.getElementById('invoiceCancel').addEventListener('click', closeInvoiceModal);
+invoiceBackdrop.addEventListener('click', event => { if (event.target === invoiceBackdrop) closeInvoiceModal(); });
+document.getElementById('invoiceForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const record = { id: document.getElementById('newInvoiceNumber').value.trim().toUpperCase(), customer: document.getElementById('newInvoiceCustomer').value.trim(), date: new Date().toISOString().slice(0, 10), due: document.getElementById('newInvoiceDue').value, amount: Number(document.getElementById('newInvoiceAmount').value), status: 'due', note: 'Newly added invoice' };
+  saveInvoices([record, ...getInvoices()]); addActivity('□', 'blue', 'Invoice added to workspace', `${record.id} · ${record.customer}`, 'Processed'); event.target.reset(); closeInvoiceModal(); renderInvoices(); showToast(`${record.id} added to invoices`);
+});
+function showApp() { authScreen.hidden = true; appShell.hidden = false; renderInvoices(); }
+function showLogin() { authScreen.hidden = false; appShell.hidden = true; }
+function signIn(email, password) {
+  if (!email.includes('@') || password.length < 6) { loginError.textContent = 'Enter a valid work email and a 6-character password.'; return; }
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ email, signedInAt: new Date().toISOString() })); loginError.textContent = ''; showApp();
+}
+loginForm.addEventListener('submit', event => { event.preventDefault(); signIn(loginEmail.value.trim(), loginPassword.value); });
+document.getElementById('demoLogin').addEventListener('click', () => { loginEmail.value = 'demo@indiflow.in'; loginPassword.value = 'indiflow123'; signIn(loginEmail.value, loginPassword.value); });
+document.getElementById('signOutBtn').addEventListener('click', () => { localStorage.removeItem(SESSION_KEY); profileMenu.hidden = true; profileMenuBtn.setAttribute('aria-expanded', 'false'); showLogin(); showToast('Signed out of IndiFlow'); });
+if (localStorage.getItem(SESSION_KEY)) showApp(); else showLogin();
