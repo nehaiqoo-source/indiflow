@@ -1,3 +1,5 @@
+.app-shell[hidden], .auth-screen[hidden], [hidden] { display: none !important; }
+
 .workspace-switcher {
   width: calc(100% - 4px);
   background: transparent;
