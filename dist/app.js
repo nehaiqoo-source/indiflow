@@ -18,9 +18,18 @@ const confidenceValue = document.getElementById('confidenceValue');
 const confidenceBar = document.getElementById('confidenceBar');
 const modal = document.getElementById('modalBackdrop');
 const toast = document.getElementById('toast');
+let activeCustomer = 'Sharma Electricals';
+
+const customerMessages = {
+  'Sharma Electricals': ['Namaste Sharma ji,', '₹2,40,000 ka invoice <strong>INV-1023</strong> 18 din se pending hai. Agar payment process ho gaya ho to transaction details share kar dijiye. Agar koi issue hai, to hum payment schedule discuss kar sakte hain.'],
+  'Maya Retail': ['Hello Maya ji,', '₹86,400 ka invoice <strong>INV-1018</strong> kal due hai. Kya payment Friday schedule ke hisaab se process ho jayega? Agar kisi document ki zaroorat ho to bata dijiye.'],
+  'Navrang Foods': ['Namaste Navrang team,', '₹62,800 ka invoice <strong>INV-1009</strong> 9 din se pending hai. Kya aap delivery receipt confirm kar sakte hain? Uske baad hum payment ko close kar denge.'],
+  'Kohli Hardware': ['Hello Kohli ji,', '₹38,200 ka invoice <strong>INV-0998</strong> 3 din mein due hai. Ek friendly reminder bhej raha hoon taaki payment schedule par rahe.']
+};
 
 function setInsight(name) {
   const data = customerData[name];
+  activeCustomer = name;
   rows.forEach(row => row.classList.toggle('selected', row.dataset.customer === name));
   insightName.textContent = `Why ${name}?`;
   insightCopy.textContent = data.copy;
@@ -31,7 +40,13 @@ function setInsight(name) {
 
 rows.forEach(row => row.addEventListener('click', () => setInsight(row.dataset.customer)));
 
-function showModal() { modal.hidden = false; document.getElementById('modalClose').focus(); }
+function showModal() {
+  const [greeting, body] = customerMessages[activeCustomer];
+  document.getElementById('modalIntro').textContent = `Personalized for ${activeCustomer} using invoice terms and recent conversation context.`;
+  document.getElementById('messagePreview').innerHTML = `${greeting}<br/><br/>${body}<br/><br/>Dhanyavaad,<br/>Arora Supplies`;
+  modal.hidden = false;
+  document.getElementById('modalClose').focus();
+}
 function closeModal() { modal.hidden = true; }
 document.getElementById('draftBtn').addEventListener('click', showModal);
 document.getElementById('modalClose').addEventListener('click', closeModal);
@@ -57,7 +72,7 @@ function renderActivities() {
   activityList.innerHTML = generated + existing;
 }
 
-document.getElementById('approveMessage').addEventListener('click', () => { addActivity('✓', 'green', 'Follow-up approved and scheduled', 'Sharma Electricals · 11:30 AM', 'Scheduled', 'done'); closeModal(); showToast('Follow-up approved and scheduled for 11:30 AM'); });
+document.getElementById('approveMessage').addEventListener('click', () => { addActivity('✓', 'green', 'Follow-up approved and scheduled', `${activeCustomer} · 11:30 AM`, 'Scheduled', 'done'); closeModal(); showToast(`Follow-up for ${activeCustomer} scheduled for 11:30 AM`); });
 document.getElementById('editMessage').addEventListener('click', () => showToast('Message editor is coming next')); 
 document.getElementById('uploadBtn').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', async () => {
